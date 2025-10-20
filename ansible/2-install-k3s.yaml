@@ -1,0 +1,10 @@
+- name: Install k3s
+  hosts: all
+  become: yes
+  tasks:
+    - name: Install k3s
+      become: no
+      shell: |
+        curl -sfL https://get.k3s.io | sh -s - --disable=traefik
+      args:
+        creates: "/usr/local/bin/k3s"

@@ -1,0 +1,36 @@
+- name: Install Zsh and Oh My Zsh
+  hosts: all
+  become: yes
+  vars:
+    oh_my_zsh_install_dir: "/home/{{ ansible_user }}/.oh-my-zsh"
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+    - name: Install required packages
+      apt:
+        name:
+          - git
+          - zsh
+          - curl
+        state: present
+    - name: Remove existing Oh My Zsh (if any)
+      file:
+        path: "{{ oh_my_zsh_install_dir }}"
+        state: absent
+      become: no
+    - name: Remove existing Oh My Zsh for root (if any)
+      file:
+        path: /root/.oh-my-zsh
+        state: absent
+      become: no
+    - name: Install Oh My Zsh (non-interactive)
+      become: no
+      shell: |
+        env RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+      args:
+        creates: "{{ oh_my_zsh_install_dir }}"
+    - name: Change default shell to zsh for the user
+      user:
+        name: "{{ ansible_user }}"
+        shell: /usr/bin/zsh
